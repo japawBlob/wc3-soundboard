@@ -1,9 +1,19 @@
-name: CI
+name: build
 
 on:
   push:
-    branches: ["**"]
+    branches: ["main"]
+    paths:
+      - "app/**"
+      - "Dockerfile"
+      - "requirements.txt"
+      - "pyproject.toml"
   pull_request:
+    paths:
+      - "app/**"
+      - "Dockerfile"
+      - "requirements.txt"
+      - "pyproject.toml"
 
 env:
   REGISTRY: ghcr.io
