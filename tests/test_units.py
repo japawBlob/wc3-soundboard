@@ -69,3 +69,21 @@ async def test_list_units_multiple_races(
     response = await client.get("/units")
     assert response.status_code == 200
     assert any(u["slug"] == slug and u["race"] == race for u in response.json())
+
+
+async def test_list_units_no_schema_returns_503(client: AsyncClient) -> None:
+    # Simulate a database where migrations have never run (no tables exist).
+    # The endpoint must return 503 with a clear JSON message instead of a raw 500.
+    from unittest.mock import AsyncMock, patch
+
+    from sqlalchemy.exc import ProgrammingError
+
+    with patch(
+        "sqlalchemy.ext.asyncio.AsyncSession.execute",
+        new_callable=AsyncMock,
+        side_effect=ProgrammingError("relation units does not exist", [], Exception()),
+    ):
+        response = await client.get("/units")
+
+    assert response.status_code == 503
+    assert "detail" in response.json()
