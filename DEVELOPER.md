@@ -41,18 +41,24 @@ DATABASE_URL="postgresql+asyncpg://wc3:wc3@localhost:5432/wc3soundboard" alembic
 
 > **Tip:** Export `DATABASE_URL` in your shell to avoid repeating it.
 
-### Seeding dummy data
+### Seeding data
 
-After migrations are applied you can populate the database with a set of WC3 units and sound files for local development:
+After migrations are applied you can populate the database from the `test-data/Work` directory:
 
 ```bash
 DATABASE_URL="postgresql+asyncpg://wc3:wc3@localhost:5432/wc3soundboard" python scripts/seed_db.py
 ```
 
+The script walks `test-data/Work/Units/<Race>/<UnitName>/*.wav`, creates units and sound file records, and is idempotent — running it multiple times will not create duplicate rows.
+
+To point at a different data directory:
+
+```bash
+DATABASE_URL="postgresql+asyncpg://wc3:wc3@localhost:5432/wc3soundboard" python scripts/seed_db.py --data-dir /path/to/Work
+```
+
 > **Note:** The `.env` file uses `@db` as the Postgres hostname (the Docker service name).
 > That hostname only resolves inside Docker, so scripts run on the host must override `DATABASE_URL` with `localhost` — the same pattern used for Alembic commands above.
-
-The script is idempotent — running it multiple times will not create duplicate rows.
 
 ## Running tests
 
