@@ -1,13 +1,46 @@
 services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: wc3soundboard
+      POSTGRES_USER: wc3
+      POSTGRES_PASSWORD: wc3
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wc3 -d wc3soundboard"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  migrate:
+    image: ghcr.io/japawblob/wc3-soundboard:latest
+    pull_policy: always
+    command: alembic upgrade head
+    environment:
+      DATABASE_URL: postgresql+asyncpg://wc3:wc3@db:5432/wc3soundboard
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     image: ghcr.io/japawblob/wc3-soundboard:latest
     pull_policy: always
     ports:
       - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://wc3:wc3@db:5432/wc3soundboard
     restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 10s
+
+volumes:
+  postgres_data:

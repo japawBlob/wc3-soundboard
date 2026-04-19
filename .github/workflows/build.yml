@@ -5,12 +5,16 @@ on:
     branches: ["main"]
     paths:
       - "app/**"
+      - "alembic/**"
+      - "alembic.ini"
       - "Dockerfile"
       - "requirements.txt"
       - "pyproject.toml"
   pull_request:
     paths:
       - "app/**"
+      - "alembic/**"
+      - "alembic.ini"
       - "Dockerfile"
       - "requirements.txt"
       - "pyproject.toml"
